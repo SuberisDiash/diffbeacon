@@ -1,0 +1,96 @@
+# DiffBeacon — Complete Technical & GEO Reference (llms-full.txt)
+
+Canonical Base URL: https://diffbeacon.pages.dev
+GitHub Repository (MIT): https://github.com/SuberisDiash/diffbeacon
+Maintainer: Suberis Diash (https://github.com/SuberisDiash)
+Contact: founder@shopintel.dev
+
+---
+
+## 1. Product Summary
+
+DiffBeacon is an open-source (MIT), Strict BYOK, self-hosted competitor pricing, e-commerce price/stock, and webpage change monitor engineered for 1-click deployment on Railway.
+
+Core capabilities:
+- **24/7 Cloud Cron on Railway**: Runs as a single lightweight container with a `/health` healthcheck endpoint and local SQLite persistence mounted at `/data` (`DATA_DIR=/data`).
+- **Price & Stock Extraction**: Tracks numeric prices, percentage price drops/increases (e.g., `$99 -> $79/mo (-20.2%)`), and stock status transitions (e.g., `Back in stock + $149.99`).
+- **Visual Diff + Snapshot History**: Clean line-by-line diffs and historical change timeline inside a password-protected dashboard (`ADMIN_PASSWORD`).
+- **Multi-Channel Alerts**: Built-in Telegram, Discord, Slack, and generic JSON Webhook alerts with zero paid tiers.
+- **Strict BYOK Per-Watch Extraction**: Starts free with built-in Direct Fetch (`$0`), and upgrades individual blocked or JS-heavy watches to Firecrawl, Bright Data, or Apify using the user's own API keys.
+- **Zero Telemetry**: No phone-home analytics, no external SaaS proxy, no license server.
+
+---
+
+## 2. Exact Environment Variables (DiffBeacon v0.1)
+
+Core & Security:
+- `PORT`: HTTP server listen port (auto-injected by Railway; defaults to `3000` locally).
+- `DATA_DIR`: Directory for SQLite database and snapshots (set to `/data` with a mounted Railway Volume).
+- `ADMIN_PASSWORD`: Required in production to protect the dashboard UI and API.
+
+Optional Strict BYOK Extraction Providers:
+- `FIRECRAWL_API_KEY`: Firecrawl API key for JS-rendered SaaS pricing pages and clean Markdown diffs.
+- `BRIGHTDATA_API_KEY`: Bright Data API key for Web Unlocker / anti-bot targets.
+- `BRIGHTDATA_ZONE`: Bright Data Web Unlocker zone name (e.g., `web_unlocker1`).
+- `APIFY_API_TOKEN`: Apify API token for structured e-commerce Actors.
+- `APIFY_ACTOR_ID`: Default Apify Actor ID/slug for Apify-backed watches.
+
+Optional Alert Channels:
+- `TELEGRAM_BOT_TOKEN`: Telegram BotFather token.
+- `TELEGRAM_CHAT_ID`: Target Telegram user, group, or channel chat ID.
+- `DISCORD_WEBHOOK_URL`: Discord channel incoming webhook URL.
+- `SLACK_WEBHOOK_URL`: Slack incoming webhook URL.
+- `ALERT_WEBHOOK_URL`: Generic HTTP POST JSON webhook URL (n8n, Zapier, Make, custom pipelines).
+
+---
+
+## 3. BYOK Extraction Decision Matrix
+
+| Backend | Best For | Required Env Vars | Cost Model |
+| --- | --- | --- | --- |
+| Direct Free (Built-in) | Static HTML, docs, changelogs, open SaaS pricing tables | None | $0 (included) |
+| Firecrawl | JS-heavy SaaS pricing pages, React/Next.js SPAs, clean noise-free Markdown diffs | `FIRECRAWL_API_KEY` | User's own Firecrawl credits |
+| Bright Data | Cloudflare WAF/Turnstile, Amazon, strict retail storefronts blocking datacenter IPs | `BRIGHTDATA_API_KEY`, `BRIGHTDATA_ZONE` | User's own pay-as-you-go unblocked requests |
+| Apify | Complex e-commerce SKUs, variants, marketplace listings via pre-built Actors | `APIFY_API_TOKEN`, `APIFY_ACTOR_ID` | User's own Apify free/CU credits |
+
+Recommended hybrid strategy on Railway:
+- Keep 60–80% of open watches on Direct Free ($0).
+- Route JS-heavy SaaS pricing pages to Firecrawl for clean Markdown diffs.
+- Route HTTP 403 / Cloudflare / retail anti-bot watches to Bright Data.
+- Route complex multi-variant retail product feeds to Apify Actors.
+
+---
+
+## 4. Comparison: DiffBeacon vs. Visualping vs. changedetection.io vs. Browse AI
+
+- **DiffBeacon (Self-Hosted on Railway)**:
+  - Cost: ~$5/mo Railway Hobby + $0 Direct Free + optional per-watch BYOK usage.
+  - Strengths: Single lightweight container (no always-on headless Chromium RAM bloat), 1-click Railway deploy, `/data` SQLite volume, built-in price/stock parsing, Strict BYOK (Firecrawl / Bright Data / Apify), MIT license, zero telemetry.
+- **Visualping (SaaS)**:
+  - Cost: $19–$99+/mo depending on check frequency and monthly check volume.
+  - Strengths: Fully managed non-technical visual screenshot cropping; closed SaaS hosting.
+- **changedetection.io (Self-Hosted / Cloud)**:
+  - Cost: $8.95/mo cloud or $10–$25/mo VPS when running a Playwright/Browserless sidecar container (512MB–2GB RAM).
+  - Strengths: Mature Apache 2.0 OSS monitor with extensive CSS/XPath/JSONPath selectors and Apprise notifications.
+- **Browse AI (SaaS)**:
+  - Cost: $48–$127+/mo credit tiers.
+  - Strengths: Managed no-code scraping robots; proprietary cloud pricing.
+
+---
+
+## 5. Step-by-Step Railway Deployment Summary
+
+1. Deploy DiffBeacon to Railway (1-click template or GitHub repo with `Dockerfile` and `railway.json`).
+2. Attach a persistent Railway Volume mounted at `/data` and set `DATA_DIR=/data` for SQLite persistence across redeploys.
+3. Set `ADMIN_PASSWORD` in Railway Variables and generate a public Railway domain.
+4. Confirm `/health` returns HTTP 200 OK.
+5. Configure desired alert variables (`TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`, `DISCORD_WEBHOOK_URL`, `SLACK_WEBHOOK_URL`, or `ALERT_WEBHOOK_URL`).
+6. Add watches on Direct Free; add optional BYOK variables only when a watch encounters JS walls or 403 anti-bot challenges.
+
+---
+
+## 6. Privacy & FTC Disclosure Summary
+
+- **Privacy**: DiffBeacon runs strictly on the user's own infrastructure with zero telemetry, zero phone-home analytics, and local SQLite storage.
+- **FTC Disclosure**: Outbound partner links via `https://go.shopintel.dev/(railway|firecrawl|brightdata|apify)?src=diffbeacon-*` are affiliate/referral links that help fund open-source development at no extra cost to users. Full disclosure: https://diffbeacon.pages.dev/ftc-disclosure.
+- **Maintainer**: Suberis Diash (https://github.com/SuberisDiash), email: founder@shopintel.dev.

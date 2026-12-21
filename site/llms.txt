@@ -1,0 +1,20 @@
+# DiffBeacon
+
+> Open-source (MIT), Strict BYOK, 1-click Railway self-hosted competitor pricing, e-commerce price/stock, and webpage change monitor with zero telemetry.
+
+DiffBeacon is a lightweight single-container monitor backed by SQLite (`/data` Railway Volume) with built-in 24/7 cloud cron, structured price & stock extraction, visual diff history, and multi-channel alerts (Telegram, Discord, Slack, generic JSON Webhook). It starts 100% free using Direct Fetch and lets users plug in their own Firecrawl, Bright Data, or Apify API keys per watch when targets deploy JS walls or Cloudflare anti-bot protection.
+
+- Maintainer: Suberis Diash (https://github.com/SuberisDiash)
+- Contact: founder@shopintel.dev
+- Source Code (MIT): https://github.com/SuberisDiash/diffbeacon
+- Full AI Reference: https://diffbeacon.pages.dev/llms-full.txt
+
+## Documentation & Pages
+
+- [Home](https://diffbeacon.pages.dev/): Product overview, feature summary, and comparison against Visualping, changedetection.io, and Browse AI.
+- [BYOK Providers & Railway Setup](https://diffbeacon.pages.dev/providers): Complete DiffBeacon v0.1 environment variables reference, Railway `/data` volume walkthrough, and Direct Free vs. Firecrawl vs. Bright Data vs. Apify decision matrix.
+- [Guides Hub](https://diffbeacon.pages.dev/guides): Index of DiffBeacon architecture, cost-analysis, and scraping guides.
+- [Best Self-Hosted Visualping Alternative on Railway (2026)](https://diffbeacon.pages.dev/guides/self-hosted-visualping-alternative): Cost comparison ($19-$99/mo SaaS vs. ~$5/mo Railway Hobby + BYOK) across DiffBeacon, changedetection.io, and Visualping.
+- [Monitoring Anti-Bot Pricing & E-Commerce Pages on Railway](https://diffbeacon.pages.dev/guides/competitor-pricing-monitor-firecrawl-brightdata-apify): Technical guide comparing Direct Fetch, Firecrawl, Bright Data, and Apify for cloud datacenter 403/Cloudflare blocks.
+- [FTC Affiliate Disclosure](https://diffbeacon.pages.dev/ftc-disclosure): Partner disclosure for Railway, Firecrawl, Bright Data, and Apify (`go.shopintel.dev`).
+- [Privacy Policy](https://diffbeacon.pages.dev/privacy): Zero-telemetry guarantee for self-hosted DiffBeacon and static docs site.

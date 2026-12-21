@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BYOK Providers &amp; Railway Setup Guide — DiffBeacon</title>
+  <meta name="description" content="Complete DiffBeacon v0.1 environment variables reference, 1-click Railway Volume setup guide, and BYOK decision matrix for Direct Free, Firecrawl, Bright Data, and Apify.">
+  <link rel="canonical" href="https://diffbeacon.pages.dev/providers">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230ea5e9'/%3E%3Cpath d='M16 6l8 18-8-4-8 4 8-18z' fill='%2303101f'/%3E%3C/svg%3E">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="DiffBeacon">
+  <meta property="og:title" content="BYOK Providers &amp; Railway Setup Guide — DiffBeacon">
+  <meta property="og:description" content="Configure DiffBeacon on Railway with /data SQLite persistence and choose between Direct Free, Firecrawl, Bright Data, and Apify per watch.">
+  <meta property="og:url" content="https://diffbeacon.pages.dev/providers">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "BYOK Providers & Railway Setup Guide for DiffBeacon",
+        "description": "Exact DiffBeacon v0.1 environment variables, Railway /data volume persistence walkthrough, and BYOK provider decision matrix.",
+        "url": "https://diffbeacon.pages.dev/providers",
+        "author": {
+          "@type": "Person",
+          "name": "Suberis Diash",
+          "url": "https://github.com/SuberisDiash"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "DiffBeacon",
+          "url": "https://diffbeacon.pages.dev/"
+        }
+      },
+      {
+        "@type": "HowTo",
+        "name": "Deploy DiffBeacon on Railway with SQLite Persistence",
+        "description": "Step-by-step guide to launching DiffBeacon on Railway with a /data volume, admin password, alert channels, and optional BYOK scraping keys.",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "name": "Deploy the DiffBeacon service on Railway",
+            "text": "Create a new Railway project from the DiffBeacon repository or template."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Mount a /data Volume",
+            "text": "Attach a Railway persistent volume mounted at /data and confirm DATA_DIR=/data so SQLite history survives deploys."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Set ADMIN_PASSWORD",
+            "text": "Configure a strong ADMIN_PASSWORD environment variable in Railway Variables to secure your dashboard and API."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Verify /health and configure alerts",
+            "text": "Confirm the /health endpoint returns 200 OK and optionally add Telegram, Discord, Slack, or JSON Webhook variables."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add optional BYOK extraction keys",
+            "text": "Keep open pages on Direct Free, and supply FIRECRAWL_API_KEY, BRIGHTDATA_API_KEY, or APIFY_API_TOKEN only for JS-heavy or anti-bot URLs."
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#03101f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 20 21 12 16 4 21 12 2"/></svg>
+        </span>
+        <span>DiffBeacon</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/providers" aria-current="page">BYOK Providers</a>
+        <a href="/guides">Guides</a>
+        <a href="https://github.com/SuberisDiash/diffbeacon" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="btn-nav" href="https://go.shopintel.dev/railway?src=diffbeacon-providers" target="_blank" rel="noopener noreferrer sponsored">Deploy on Railway</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-header">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>BYOK Providers &amp; Railway Setup</span>
+        </nav>
+        <h1>BYOK Providers &amp; Railway Setup Guide</h1>
+        <p class="hero-lead">
+          Everything needed to deploy DiffBeacon v0.1 on Railway with persistent SQLite storage, configure multi-channel alerts, and pick the exact right extraction backend per watch.
+        </p>
+        <div class="callout callout-disclosure">
+          <p><strong>FTC Affiliate Disclosure:</strong> Links to Railway, Firecrawl, Bright Data, and Apify on this page route through <code>go.shopintel.dev</code> affiliate links. We may earn a commission at no additional cost to you. DiffBeacon works 100% free in Direct Fetch mode without any paid provider. <a href="/ftc-disclosure">Full disclosure</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="decision-matrix">
+      <div class="container">
+        <div class="section-header">
+          <h2>BYOK Provider Decision Matrix</h2>
+          <p>DiffBeacon lets you choose an extraction backend <strong>per watch</strong>. Keep static pages free and reserve paid BYOK credits strictly for URLs that require JS rendering or anti-bot unblocking.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Backend</th>
+                <th>Best For</th>
+                <th>Required Env Vars</th>
+                <th>When to Choose</th>
+                <th>Provider Link</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Direct Free</strong><br><span class="pill pill-green">Built-in · $0</span></td>
+                <td>Server-rendered HTML, SaaS docs, changelogs, simple pricing tables</td>
+                <td>None</td>
+                <td>Always start here first. Zero external API cost and fastest response times.</td>
+                <td>Included in DiffBeacon</td>
+              </tr>
+              <tr>
+                <td><strong>Firecrawl</strong><br><span class="pill pill-blue">JS &amp; Markdown</span></td>
+                <td>JS-heavy SaaS pricing pages, React/Next.js SPAs, clean Markdown diffs</td>
+                <td><code>FIRECRAWL_API_KEY</code></td>
+                <td>When Direct Fetch returns an empty JS shell or messy HTML boilerplate that causes noisy diffs.</td>
+                <td><a href="https://go.shopintel.dev/firecrawl?src=diffbeacon-providers" target="_blank" rel="noopener noreferrer sponsored">Get Firecrawl API Key</a></td>
+              </tr>
+              <tr>
+                <td><strong>Bright Data</strong><br><span class="pill pill-amber">Anti-Bot / WAF</span></td>
+                <td>Cloudflare-protected targets, Amazon, major retail SKUs, datacenter IP blocks</td>
+                <td><code>BRIGHTDATA_API_KEY</code><br><code>BRIGHTDATA_ZONE</code></td>
+                <td>When Direct Fetch returns HTTP 403/429, CAPTCHA walls, or Cloudflare JS challenges.</td>
+                <td><a href="https://go.shopintel.dev/brightdata?src=diffbeacon-providers" target="_blank" rel="noopener noreferrer sponsored">Open Bright Data</a></td>
+              </tr>
+              <tr>
+                <td><strong>Apify</strong><br><span class="pill pill-slate">E-Commerce Actors</span></td>
+                <td>Complex e-commerce product pages, marketplace listings, specialized Actor pipelines</td>
+                <td><code>APIFY_API_TOKEN</code><br><code>APIFY_ACTOR_ID</code></td>
+                <td>When you want pre-built e-commerce Actors to return clean structured product/price/stock payloads.</td>
+                <td><a href="https://go.shopintel.dev/apify?src=diffbeacon-providers" target="_blank" rel="noopener noreferrer sponsored">Explore Apify Actors</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Need a deep-dive cost and capability breakdown for retail and SaaS pricing pages? Read <a href="/guides/competitor-pricing-monitor-firecrawl-brightdata-apify">Direct Fetch vs. Firecrawl vs. Bright Data vs. Apify on Railway</a>.</p>
+      </div>
+    </section>
+
+    <section class="section" id="env-vars">
+      <div class="container">
+        <div class="section-header">
+          <h2>DiffBeacon v0.1 Environment Variables Reference</h2>
+          <p>All runtime configuration lives in standard environment variables. Nothing is hardcoded into the Docker image.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Variable</th>
+                <th>Category</th>
+                <th>Required</th>
+                <th>Description &amp; Recommended Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>PORT</code></td>
+                <td>Core</td>
+                <td>Auto (Railway)</td>
+                <td>HTTP listen port. Railway injects <code>PORT</code> automatically (defaults to <code>3000</code> locally).</td>
+              </tr>
+              <tr>
+                <td><code>DATA_DIR</code></td>
+                <td>Core</td>
+                <td>Recommended</td>
+                <td>Directory for SQLite database and snapshots. Set to <code>/data</code> and mount a Railway Volume at <code>/data</code>.</td>
+              </tr>
+              <tr>
+                <td><code>ADMIN_PASSWORD</code></td>
+                <td>Security</td>
+                <td><strong>Yes (Prod)</strong></td>
+                <td>Protects the DiffBeacon web UI and management API. Generate a long random passphrase in Railway Variables.</td>
+              </tr>
+              <tr>
+                <td><code>FIRECRAWL_API_KEY</code></td>
+                <td>BYOK</td>
+                <td>Optional</td>
+                <td>Your <a href="https://go.shopintel.dev/firecrawl?src=diffbeacon-providers" target="_blank" rel="noopener noreferrer sponsored">Firecrawl</a> API key to enable clean Markdown &amp; JS-rendered scraping on selected watches.</td>
+              </tr>
+              <tr>
+                <td><code>BRIGHTDATA_API_KEY</code></td>
+                <td>BYOK</td>
+                <td>Optional</td>
+                <td>Your <a href="https://go.shopintel.dev/brightdata?src=diffbeacon-providers" target="_blank" rel="noopener noreferrer sponsored">Bright Data</a> API token for Web Unlocker / anti-bot targets.</td>
+              </tr>
+              <tr>
+                <td><code>BRIGHTDATA_ZONE</code></td>
+                <td>BYOK</td>
+                <td>With Bright Data</td>
+                <td>Name of your configured Bright Data Web Unlocker zone (for example, <code>web_unlocker1</code>).</td>
+              </tr>
+              <tr>
+                <td><code>APIFY_API_TOKEN</code></td>
+                <td>BYOK</td>
+                <td>Optional</td>
+                <td>Your <a href="https://go.shopintel.dev/apify?src=diffbeacon-providers" target="_blank" rel="noopener noreferrer sponsored">Apify</a> API token for running e-commerce and web extraction Actors.</td>
+              </tr>
+              <tr>
+                <td><code>APIFY_ACTOR_ID</code></td>
+                <td>BYOK</td>
+                <td>With Apify</td>
+                <td>Default Apify Actor ID or slug used when a watch is assigned to the Apify backend.</td>
+              </tr>
+              <tr>
+                <td><code>TELEGRAM_BOT_TOKEN</code></td>
+                <td>Alerts</td>
+                <td>Optional</td>
+                <td>Bot token from Telegram BotFather for instant mobile &amp; group notifications.</td>
+              </tr>
+              <tr>
+                <td><code>TELEGRAM_CHAT_ID</code></td>
+                <td>Alerts</td>
+                <td>With Telegram</td>
+                <td>Target Telegram user, group, or channel chat ID receiving price &amp; diff alerts.</td>
+              </tr>
+              <tr>
+                <td><code>DISCORD_WEBHOOK_URL</code></td>
+                <td>Alerts</td>
+                <td>Optional</td>
+                <td>Discord channel Incoming Webhook URL for rich change alert messages.</td>
+              </tr>
+              <tr>
+                <td><code>SLACK_WEBHOOK_URL</code></td>
+                <td>Alerts</td>
+                <td>Optional</td>
+                <td>Slack Incoming Webhook URL for routing competitor updates to team channels.</td>
+              </tr>
+              <tr>
+                <td><code>ALERT_WEBHOOK_URL</code></td>
+                <td>Alerts</td>
+                <td>Optional</td>
+                <td>Generic HTTP POST JSON webhook URL for n8n, Zapier, Make, or internal automation pipelines.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="railway-setup">
+      <div class="container-prose">
+        <div class="section-header">
+          <h2>Step-by-Step: Deploy DiffBeacon on Railway</h2>
+          <p>Go from zero to a live, persistent, password-protected competitor monitor in under 2 minutes.</p>
+        </div>
+
+        <ol class="steps-list">
+          <li>
+            <h3>Start Your Railway Deployment</h3>
+            <p>Click <a href="https://go.shopintel.dev/railway?src=diffbeacon-providers" target="_blank" rel="noopener noreferrer sponsored">Deploy on Railway</a> (or deploy directly from the <a href="https://github.com/SuberisDiash/diffbeacon" target="_blank" rel="noopener noreferrer">DiffBeacon GitHub repo</a>). Railway detects the included <code>Dockerfile</code> and <code>railway.json</code> automatically.</p>
+          </li>
+          <li>
+            <h3>Mount a Persistent Volume at <code>/data</code></h3>
+            <p>In your Railway service settings, add a <strong>Volume</strong> with mount path <code>/data</code> and ensure <code>DATA_DIR=/data</code> is set in Variables. Without a mounted volume, container restarts reset ephemeral disk storage and wipe SQLite watch history.</p>
+          </li>
+          <li>
+            <h3>Set <code>ADMIN_PASSWORD</code></h3>
+            <p>Add a strong <code>ADMIN_PASSWORD</code> in the Railway <strong>Variables</strong> tab before exposing a public domain. Generate a domain under <em>Settings -&gt; Networking -&gt; Generate Domain</em>.</p>
+          </li>
+          <li>
+            <h3>Confirm <code>/health</code> &amp; Add Your First Watch</h3>
+            <p>Railway checks <code>/health</code> during deploy rollouts. Once green, sign in to your <code>*.up.railway.app</code> dashboard and add your first SaaS pricing or product URL using <strong>Direct Free</strong>.</p>
+          </li>
+          <li>
+            <h3>Connect Alerts &amp; Optional BYOK Keys</h3>
+            <p>Paste <code>DISCORD_WEBHOOK_URL</code>, <code>SLACK_WEBHOOK_URL</code>, <code>TELEGRAM_BOT_TOKEN</code> + <code>TELEGRAM_CHAT_ID</code>, or <code>ALERT_WEBHOOK_URL</code>. If any watch reports a 403 or JS wall, add your chosen BYOK key (<a href="https://go.shopintel.dev/firecrawl?src=diffbeacon-providers" target="_blank" rel="noopener noreferrer sponsored">Firecrawl</a>, <a href="https://go.shopintel.dev/brightdata?src=diffbeacon-providers" target="_blank" rel="noopener noreferrer sponsored">Bright Data</a>, or <a href="https://go.shopintel.dev/apify?src=diffbeacon-providers" target="_blank" rel="noopener noreferrer sponsored">Apify</a>) and switch that single watch's provider.</p>
+          </li>
+        </ol>
+
+        <pre><code># Minimal Railway Variables Example
+DATA_DIR=/data
+ADMIN_PASSWORD=replace-with-a-long-random-passphrase
+
+# Optional Alerts (pick one or more)
+DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/YOUR_ID/YOUR_TOKEN
+SLACK_WEBHOOK_URL=https://hooks.slack.com/services/T000/B000/XXXX
+
+# Optional BYOK (only add the providers you use)
+FIRECRAWL_API_KEY=your_firecrawl_key
+BRIGHTDATA_API_KEY=your_brightdata_key
+BRIGHTDATA_ZONE=web_unlocker1
+APIFY_API_TOKEN=your_apify_token
+APIFY_ACTOR_ID=apify/web-scraper</code></pre>
+
+        <div class="cta-box">
+          <h3>Ready to Deploy?</h3>
+          <p style="margin-bottom:0.25rem;">Launch DiffBeacon on Railway now and keep 100% ownership of your competitor pricing intelligence.</p>
+          <div class="btn-group">
+            <a class="btn btn-primary" href="https://go.shopintel.dev/railway?src=diffbeacon-providers" target="_blank" rel="noopener noreferrer sponsored">Deploy on Railway</a>
+            <a class="btn btn-secondary" href="/guides">Read Setup &amp; Comparison Guides</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>DiffBeacon</h4>
+          <p>Open-source (MIT), Strict BYOK competitor pricing and webpage change monitor built for 1-click Railway deployment.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Documentation</h4>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/providers">BYOK Providers &amp; Railway Setup</a></li>
+            <li><a href="/guides">SEO &amp; Architecture Guides</a></li>
+            <li><a href="/guides/self-hosted-visualping-alternative">Visualping Alternative Guide</a></li>
+            <li><a href="/guides/competitor-pricing-monitor-firecrawl-brightdata-apify">Anti-Bot BYOK Comparison</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Project &amp; Compliance</h4>
+          <ul>
+            <li><a href="https://github.com/SuberisDiash/diffbeacon" target="_blank" rel="noopener noreferrer">GitHub Repository (MIT)</a></li>
+            <li><a href="/ftc-disclosure">FTC Affiliate Disclosure</a></li>
+            <li><a href="/privacy">Privacy Policy</a></li>
+            <li><a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Maintained by <a href="https://github.com/SuberisDiash" target="_blank" rel="noopener noreferrer">Suberis Diash</a> · Contact: <a href="mailto:founder@shopintel.dev">founder@shopintel.dev</a></span>
+        <span>MIT License · Zero Telemetry · <a href="/ftc-disclosure">Affiliate Disclosure</a></span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
