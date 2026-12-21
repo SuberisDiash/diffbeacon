@@ -200,6 +200,12 @@
                 <td>Protects the DiffBeacon web UI and management API. Generate a long random passphrase in Railway Variables.</td>
               </tr>
               <tr>
+                <td><code>ALLOW_PRIVATE_URLS</code></td>
+                <td>Security</td>
+                <td>Optional</td>
+                <td>Defaults to <code>false</code> to block SSRF to private/loopback/metadata IPs. Set to <code>true</code> only for local testing against localhost mocks.</td>
+              </tr>
+              <tr>
                 <td><code>FIRECRAWL_API_KEY</code></td>
                 <td>BYOK</td>
                 <td>Optional</td>
@@ -227,7 +233,13 @@
                 <td><code>APIFY_ACTOR_ID</code></td>
                 <td>BYOK</td>
                 <td>With Apify</td>
-                <td>Default Apify Actor ID or slug used when a watch is assigned to the Apify backend.</td>
+                <td>Default Apify Actor ID or tilde slug (defaults to <code>apify~web-scraper</code>) used when a watch runs on the Apify backend.</td>
+              </tr>
+              <tr>
+                <td><code>APIFY_TIMEOUT_SECS</code></td>
+                <td>BYOK</td>
+                <td>Optional</td>
+                <td>Synchronous Apify Actor run timeout in seconds (defaults to <code>45</code>).</td>
               </tr>
               <tr>
                 <td><code>TELEGRAM_BOT_TOKEN</code></td>
@@ -258,6 +270,12 @@
                 <td>Alerts</td>
                 <td>Optional</td>
                 <td>Generic HTTP POST JSON webhook URL for n8n, Zapier, Make, or internal automation pipelines.</td>
+              </tr>
+              <tr>
+                <td><code>ALERT_WEBHOOK_SECRET</code></td>
+                <td>Alerts</td>
+                <td>Optional</td>
+                <td>Optional HMAC-SHA256 signing secret used to attach an <code>X-DiffBeacon-Signature</code> header to generic webhook deliveries.</td>
               </tr>
             </tbody>
           </table>
@@ -308,7 +326,8 @@ FIRECRAWL_API_KEY=your_firecrawl_key
 BRIGHTDATA_API_KEY=your_brightdata_key
 BRIGHTDATA_ZONE=web_unlocker1
 APIFY_API_TOKEN=your_apify_token
-APIFY_ACTOR_ID=apify/web-scraper</code></pre>
+APIFY_ACTOR_ID=apify~web-scraper
+APIFY_TIMEOUT_SECS=45</code></pre>
 
         <div class="cta-box">
           <h3>Ready to Deploy?</h3>

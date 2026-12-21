@@ -71,12 +71,22 @@ DiffBeacon always tries free **Direct HTTP** first in `auto` mode. When a compet
 | :--- | :--- | :--- | :--- |
 | **Direct HTTP** | Standard HTML pages, changelogs, unprotected sites (Free) | None required | Built-in |
 | **Firecrawl** | JS-rendered SaaS pricing tables & clean Markdown extraction | `FIRECRAWL_API_KEY` | [Firecrawl](https://go.shopintel.dev/firecrawl?src=diffbeacon-app) |
-| **Bright Data Web Unlocker** | Cloudflare challenges, HTTP 403/429 & anti-bot e-commerce sites | `BRIGHTDATA_API_KEY`, `BRIGHTDATA_ZONE` | [Bright Data](https://go.shopintel.dev/brightdata?src=diffbeacon-app) |
-| **Apify Actors** | E-commerce stores & configurable browser scraping Actors | `APIFY_API_TOKEN`, `APIFY_ACTOR_ID` | [Apify](https://go.shopintel.dev/apify?src=diffbeacon-app) |
+| **Bright Data Web Unlocker** | Cloudflare challenges, HTTP 403/429 & anti-bot e-commerce sites | `BRIGHTDATA_API_KEY`, `BRIGHTDATA_ZONE` (default `web_unlocker1`) | [Bright Data](https://go.shopintel.dev/brightdata?src=diffbeacon-app) |
+| **Apify Actors** | E-commerce stores & configurable browser scraping Actors | `APIFY_API_TOKEN`, `APIFY_ACTOR_ID` (default `apify~web-scraper`), `APIFY_TIMEOUT_SECS` (default `45`) | [Apify](https://go.shopintel.dev/apify?src=diffbeacon-app) |
 
 **Strict BYOK & Zero Telemetry Guarantee:** Your API keys stay exclusively in your own Railway environment variables or local `.env` file and are transmitted only to the specific provider API you configure. DiffBeacon phones home to zero third-party analytics or telemetry services.
 
 > **Affiliate Disclosure:** DiffBeacon is 100% open-source (MIT). Some links to Railway, Firecrawl, Bright Data, and Apify in this README and inside the app's optional provider setup guides are affiliate links (`go.shopintel.dev`). If you sign up through them, it helps support ongoing open-source maintenance at no extra cost to you.
+
+---
+
+## Environment Variables
+
+See [.env.example](./.env.example) for the full template. Primary runtime, security, provider, and alert variables:
+
+- **Core & Security:** `PORT` (default `3000`; auto-injected on Railway), `DATA_DIR` (default `./data` locally; set `/data` with a mounted Railway Volume), `ADMIN_PASSWORD`, `ALLOW_PRIVATE_URLS` (default `false`; keep `false` in production to enforce SSRF protection).
+- **BYOK Providers (optional):** `FIRECRAWL_API_KEY`, `BRIGHTDATA_API_KEY`, `BRIGHTDATA_ZONE` (`web_unlocker1`), `APIFY_API_TOKEN`, `APIFY_ACTOR_ID` (`apify~web-scraper`), `APIFY_TIMEOUT_SECS` (`45`).
+- **Alert Channels (optional):** `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `DISCORD_WEBHOOK_URL`, `SLACK_WEBHOOK_URL`, `ALERT_WEBHOOK_URL`, `ALERT_WEBHOOK_SECRET` (optional HMAC-SHA256 signing secret sent in `X-DiffBeacon-Signature`).
 
 ---
 
@@ -102,9 +112,10 @@ DiffBeacon always tries free **Direct HTTP** first in `auto` mode. When a compet
 ## Development & Testing
 
 ```bash
-npm run typecheck   # Strict TypeScript check
-npm run build       # Compile ESM output to dist/
-npm test            # Run automated unit & integration tests
+npm run typecheck    # Strict TypeScript check
+npm run build        # Compile ESM output to dist/
+npm test             # Run automated unit & integration tests
+npm run verify:site  # Verify static SEO/GEO site (site/) and distribution kit
 ```
 
 ---

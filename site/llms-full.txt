@@ -25,15 +25,17 @@ Core capabilities:
 
 Core & Security:
 - `PORT`: HTTP server listen port (auto-injected by Railway; defaults to `3000` locally).
-- `DATA_DIR`: Directory for SQLite database and snapshots (set to `/data` with a mounted Railway Volume).
+- `DATA_DIR`: Directory for SQLite database and snapshots (set to `/data` with a mounted Railway Volume; defaults to `./data` locally).
 - `ADMIN_PASSWORD`: Required in production to protect the dashboard UI and API.
+- `ALLOW_PRIVATE_URLS`: Keep `false` in production (default) to block SSRF to private/loopback/metadata IPs; set `true` only for local mock testing.
 
 Optional Strict BYOK Extraction Providers:
 - `FIRECRAWL_API_KEY`: Firecrawl API key for JS-rendered SaaS pricing pages and clean Markdown diffs.
 - `BRIGHTDATA_API_KEY`: Bright Data API key for Web Unlocker / anti-bot targets.
-- `BRIGHTDATA_ZONE`: Bright Data Web Unlocker zone name (e.g., `web_unlocker1`).
+- `BRIGHTDATA_ZONE`: Bright Data Web Unlocker zone name (defaults to `web_unlocker1`).
 - `APIFY_API_TOKEN`: Apify API token for structured e-commerce Actors.
-- `APIFY_ACTOR_ID`: Default Apify Actor ID/slug for Apify-backed watches.
+- `APIFY_ACTOR_ID`: Default Apify Actor ID or tilde slug (defaults to `apify~web-scraper`).
+- `APIFY_TIMEOUT_SECS`: Synchronous Apify Actor run timeout in seconds (defaults to `45`).
 
 Optional Alert Channels:
 - `TELEGRAM_BOT_TOKEN`: Telegram BotFather token.
@@ -41,6 +43,7 @@ Optional Alert Channels:
 - `DISCORD_WEBHOOK_URL`: Discord channel incoming webhook URL.
 - `SLACK_WEBHOOK_URL`: Slack incoming webhook URL.
 - `ALERT_WEBHOOK_URL`: Generic HTTP POST JSON webhook URL (n8n, Zapier, Make, custom pipelines).
+- `ALERT_WEBHOOK_SECRET`: Optional HMAC-SHA256 signing secret sent via `X-DiffBeacon-Signature` header on generic webhooks.
 
 ---
 

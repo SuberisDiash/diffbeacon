@@ -41,16 +41,19 @@ const EXPECTED_ENV_VARS = [
   "PORT",
   "DATA_DIR",
   "ADMIN_PASSWORD",
+  "ALLOW_PRIVATE_URLS",
   "FIRECRAWL_API_KEY",
   "BRIGHTDATA_API_KEY",
   "BRIGHTDATA_ZONE",
   "APIFY_API_TOKEN",
   "APIFY_ACTOR_ID",
+  "APIFY_TIMEOUT_SECS",
   "TELEGRAM_BOT_TOKEN",
   "TELEGRAM_CHAT_ID",
   "DISCORD_WEBHOOK_URL",
   "SLACK_WEBHOOK_URL",
   "ALERT_WEBHOOK_URL",
+  "ALERT_WEBHOOK_SECRET",
 ];
 
 const AFFILIATE_URL_RE =
@@ -415,9 +418,10 @@ if (
   pass("distribution/railway-template.md contains post-publish referral URL note");
 }
 
-// 5. Check all 13 DiffBeacon v0.1 env vars are documented
+// 5. Check all 16 DiffBeacon v0.1 env vars are documented
 console.log("\n5. Checking DiffBeacon v0.1 env var completeness...");
 const envDocFiles = [
+  path.join(ROOT, "README.md"),
   path.join(SITE_DIR, "providers.html"),
   path.join(SITE_DIR, "llms-full.txt"),
   path.join(DIST_DIR, "railway-template.md"),

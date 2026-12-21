@@ -85,16 +85,19 @@ Add each variable below to the template's service variable schema with clear des
 | `PORT` | *(Auto-injected by Railway)* | No | HTTP listen port automatically provided by Railway. |
 | `DATA_DIR` | `/data` | Yes | Mount path for the persistent Railway Volume storing DiffBeacon's SQLite database and snapshots. |
 | `ADMIN_PASSWORD` | `${{secret(24)}}` | Yes | Password protecting your DiffBeacon web dashboard and management API. |
+| `ALLOW_PRIVATE_URLS` | `false` | Optional | Keep `false` in production to block SSRF against private/loopback/metadata IPs. |
 | `FIRECRAWL_API_KEY` | *(blank)* | Optional | Optional BYOK Firecrawl API key for JS-rendered SaaS pricing pages and clean Markdown diffs. |
 | `BRIGHTDATA_API_KEY` | *(blank)* | Optional | Optional BYOK Bright Data API token for Web Unlocker on Cloudflare/anti-bot retail pages. |
-| `BRIGHTDATA_ZONE` | *(blank)* | Optional | Optional Bright Data Web Unlocker zone name (e.g., `web_unlocker1`), required if using Bright Data. |
+| `BRIGHTDATA_ZONE` | `web_unlocker1` | Optional | Optional Bright Data Web Unlocker zone name (defaults to `web_unlocker1`), used when Bright Data is enabled. |
 | `APIFY_API_TOKEN` | *(blank)* | Optional | Optional BYOK Apify API token for running structured e-commerce extraction Actors. |
-| `APIFY_ACTOR_ID` | *(blank)* | Optional | Optional default Apify Actor ID/slug (e.g., `apify/web-scraper`), required if using Apify. |
+| `APIFY_ACTOR_ID` | `apify~web-scraper` | Optional | Optional default Apify Actor ID or tilde slug (defaults to `apify~web-scraper`), used when Apify is enabled. |
+| `APIFY_TIMEOUT_SECS` | `45` | Optional | Optional synchronous Apify Actor run timeout in seconds (defaults to `45`). |
 | `TELEGRAM_BOT_TOKEN` | *(blank)* | Optional | Optional Telegram BotFather token for instant mobile/channel alerts. |
 | `TELEGRAM_CHAT_ID` | *(blank)* | Optional | Optional target Telegram chat or channel ID (paired with `TELEGRAM_BOT_TOKEN`). |
 | `DISCORD_WEBHOOK_URL` | *(blank)* | Optional | Optional Discord Incoming Webhook URL for rich change notifications. |
 | `SLACK_WEBHOOK_URL` | *(blank)* | Optional | Optional Slack Incoming Webhook URL for team channel alerts. |
 | `ALERT_WEBHOOK_URL` | *(blank)* | Optional | Optional generic HTTP POST JSON webhook URL (n8n, Zapier, Make, or custom APIs). |
+| `ALERT_WEBHOOK_SECRET` | *(blank)* | Optional | Optional HMAC-SHA256 signing secret sent via `X-DiffBeacon-Signature` header on generic webhooks. |
 
 ---
 

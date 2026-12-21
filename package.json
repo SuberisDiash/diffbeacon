@@ -18,7 +18,8 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "verify:site": "node distribution/verify-site.mjs"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.13",
