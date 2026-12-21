@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DiffBeacon — Self-Hosted Competitor Price & Page-Change Monitor</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Auth Overlay (only shown when ADMIN_PASSWORD is set & unauthenticated) -->
+  <div id="authOverlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <h2 id="authTitle">Sign in to DiffBeacon</h2>
+          <p class="muted small">This deployment is protected by <code>ADMIN_PASSWORD</code>.</p>
+        </div>
+      </div>
+      <form id="authForm" class="form-stack">
+        <label class="field">
+          <span>Admin Password</span>
+          <input id="authPasswordInput" type="password" required autocomplete="current-password" placeholder="Enter ADMIN_PASSWORD" />
+        </label>
+        <div id="authError" class="alert-inline alert-danger hidden"></div>
+        <button type="submit" class="btn btn-primary btn-full">Unlock Dashboard</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <img src="/favicon.svg" alt="" class="brand-icon" width="32" height="32" />
+        <div>
+          <div class="brand-title">
+            DiffBeacon <span id="appVersionBadge" class="version-pill">v0.1.0</span>
+          </div>
+          <div class="brand-sub">Strict BYOK Competitor Price, Stock &amp; Page-Change Monitor</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="themeToggleBtn" class="btn btn-ghost btn-sm" title="Toggle light/dark theme" aria-label="Toggle theme">
+          <span id="themeIcon">☀️</span>
+        </button>
+        <button id="openProvidersBtn" class="btn btn-secondary btn-sm">Providers &amp; BYOK</button>
+        <button id="openAlertsBtn" class="btn btn-secondary btn-sm">Alerts</button>
+        <button id="logoutBtn" class="btn btn-ghost btn-sm hidden">Sign Out</button>
+        <button id="openAddWatchBtn" class="btn btn-primary btn-sm">+ Add Watch</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Subtle security reminder if ADMIN_PASSWORD is unset -->
+    <div id="noAuthBanner" class="banner banner-info hidden">
+      <div class="banner-body">
+        <strong>Security tip:</strong> <code>ADMIN_PASSWORD</code> is not set. Before exposing this DiffBeacon instance publicly, set <code>ADMIN_PASSWORD</code> in your Railway Variables or local <code>.env</code>.
+      </div>
+      <button id="dismissNoAuthBtn" class="btn-icon" aria-label="Dismiss">&times;</button>
+    </div>
+
+    <!-- Localhost Railway Deploy Tip -->
+    <div id="localhostRailwayBanner" class="banner banner-railway hidden">
+      <div class="banner-body">
+        <strong>Running locally?</strong> Deploy DiffBeacon 24/7 with a persistent SQLite volume (<code>/data</code>) in 1 click on Railway so scheduled checks keep running while your laptop sleeps.
+        <a id="localhostRailwayLink" href="https://go.shopintel.dev/railway?src=diffbeacon-app" target="_blank" rel="noopener noreferrer" class="banner-link">Deploy 24/7 on Railway &rarr;</a>
+        <span class="disclosure-inline">(affiliate link)</span>
+      </div>
+      <button id="dismissRailwayBtn" class="btn-icon" aria-label="Dismiss">&times;</button>
+    </div>
+
+    <!-- Summary KPI Bar -->
+    <section class="kpi-grid" aria-label="Summary metrics">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Watches</div>
+        <div id="kpiTotal" class="kpi-value">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active</div>
+        <div id="kpiActive" class="kpi-value kpi-emerald">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Changes (24h)</div>
+        <div id="kpiChanges" class="kpi-value kpi-amber">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Blocked / Needs BYOK</div>
+        <div id="kpiBlocked" class="kpi-value kpi-rose">0</div>
+      </div>
+      <div class="kpi-card kpi-providers-card">
+        <div class="kpi-label">Configured Providers</div>
+        <div id="kpiProviders" class="provider-pills"></div>
+      </div>
+    </section>
+
+    <!-- Smart BYOK Upgrade Banner (shown automatically when any watch is blocked) -->
+    <section id="blockedUpgradeBanner" class="upgrade-banner hidden" aria-live="polite">
+      <div class="upgrade-banner-head">
+        <div>
+          <span class="pill pill-blocked">Blocked Watch Detected</span>
+          <h3>Protected sites blocked your datacenter IP — unlock automatically with Strict BYOK</h3>
+          <p class="muted">
+            Competitor pricing pages and retail stores routinely return HTTP 403/429, Cloudflare challenges, or empty JS shells to standard server fetches.
+            Add your own API key in Railway Variables or <code>.env</code> and DiffBeacon&rsquo;s <code>auto</code> mode will automatically fall back when blocked.
+          </p>
+        </div>
+        <button id="bannerOpenProvidersBtn" class="btn btn-secondary btn-sm">Setup Instructions</button>
+      </div>
+      <div class="upgrade-cards">
+        <div class="upgrade-card">
+          <div class="upgrade-card-top">
+            <strong>Firecrawl</strong>
+            <span class="tag tag-indigo">JS SaaS Pricing</span>
+          </div>
+          <p class="small muted">Best for JavaScript-rendered SaaS pricing tables, changelogs, and clean Markdown diffs. Set <code>FIRECRAWL_API_KEY</code>.</p>
+          <a id="blockFirecrawlLink" href="https://go.shopintel.dev/firecrawl?src=diffbeacon-block" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-xs">Get Firecrawl Key &rarr;</a>
+        </div>
+        <div class="upgrade-card">
+          <div class="upgrade-card-top">
+            <strong>Bright Data Web Unlocker</strong>
+            <span class="tag tag-amber">Anti-Bot &amp; Cloudflare</span>
+          </div>
+          <p class="small muted">Best for Cloudflare challenges, HTTP 403/429 blocks, and protected retail/e-commerce targets. Set <code>BRIGHTDATA_API_KEY</code>.</p>
+          <a id="blockBrightdataLink" href="https://go.shopintel.dev/brightdata?src=diffbeacon-block" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-xs">Get Bright Data Key &rarr;</a>
+        </div>
+        <div class="upgrade-card">
+          <div class="upgrade-card-top">
+            <strong>Apify Actors</strong>
+            <span class="tag tag-emerald">E-commerce Actors</span>
+          </div>
+          <p class="small muted">Best for complex e-commerce stores and pre-built store Actors via <code>APIFY_ACTOR_ID</code>. Set <code>APIFY_API_TOKEN</code>.</p>
+          <a id="blockApifyLink" href="https://go.shopintel.dev/apify?src=diffbeacon-block" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-xs">Get Apify Token &rarr;</a>
+        </div>
+      </div>
+      <p id="bannerDisclosure" class="disclosure-note"></p>
+    </section>
+
+    <!-- Toolbar: Filters, Search, Quick Presets -->
+    <section class="toolbar">
+      <div class="filter-tabs" role="tablist" aria-label="Filter watches">
+        <button class="tab-btn active" data-filter="all">All</button>
+        <button class="tab-btn" data-filter="changed">Changed</button>
+        <button class="tab-btn" data-filter="blocked">Blocked</button>
+        <button class="tab-btn" data-filter="active">Active</button>
+        <button class="tab-btn" data-filter="paused">Paused</button>
+      </div>
+      <div class="toolbar-right">
+        <input id="searchInput" type="search" class="search-input" placeholder="Search watches or URLs..." />
+        <button id="refreshBtn" class="btn btn-ghost btn-sm" title="Refresh list">↻ Refresh</button>
+      </div>
+    </section>
+
+    <!-- Quick Presets Strip -->
+    <section class="presets-bar">
+      <span class="presets-label">Quick Presets:</span>
+      <button class="preset-chip" data-preset="saas_pricing">+ SaaS Pricing Page</button>
+      <button class="preset-chip" data-preset="ecommerce_price">+ E-commerce Price &amp; Stock</button>
+      <button class="preset-chip" data-preset="changelog">+ Product Changelog</button>
+    </section>
+
+    <!-- Watches List -->
+    <section id="watchesContainer" class="watches-list" aria-live="polite"></section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-meta">
+        <span><strong>DiffBeacon</strong> &middot; MIT License &middot; Maintained by <strong>Suberis Diash</strong></span>
+        <span class="sep">&bull;</span>
+        <a href="https://github.com/SuberisDiash/diffbeacon" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <span class="sep">&bull;</span>
+        <a href="mailto:founder@shopintel.dev">founder@shopintel.dev</a>
+        <span class="sep">&bull;</span>
+        <span>Strict BYOK &middot; Zero Telemetry</span>
+      </div>
+      <p id="footerDisclosure" class="disclosure-note"></p>
+    </div>
+  </footer>
+
+  <!-- Watch Detail Drawer -->
+  <div id="detailDrawerBackdrop" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <aside class="drawer">
+      <div class="drawer-header">
+        <div>
+          <h2 id="drawerTitle">Watch Details</h2>
+          <a id="drawerUrl" href="#" target="_blank" rel="noopener noreferrer" class="small muted url-truncate"></a>
+        </div>
+        <div class="drawer-header-actions">
+          <button id="drawerCheckBtn" class="btn btn-primary btn-sm">Check Now</button>
+          <button id="closeDrawerBtn" class="btn-icon" aria-label="Close drawer">&times;</button>
+        </div>
+      </div>
+
+      <div id="drawerBody" class="drawer-body"></div>
+    </aside>
+  </div>
+
+  <!-- Add / Edit Watch Modal -->
+  <div id="watchModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="watchModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="watchModalTitle">Add Watch</h2>
+        <button id="closeWatchModalBtn" class="btn-icon" aria-label="Close">&times;</button>
+      </div>
+      <form id="watchForm" class="form-stack">
+        <input type="hidden" id="watchIdInput" />
+
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Name *</span>
+            <input id="watchNameInput" type="text" required maxlength="140" placeholder="e.g. Acme Pro Pricing" />
+          </label>
+          <label class="field">
+            <span>Category</span>
+            <select id="watchCategoryInput">
+              <option value="pricing">Pricing (SaaS)</option>
+              <option value="ecommerce">E-commerce</option>
+              <option value="changelog">Changelog</option>
+              <option value="general">General Webpage</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Target URL *</span>
+          <input id="watchUrlInput" type="url" required placeholder="https://competitor.com/pricing" />
+        </label>
+
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Extraction Mode</span>
+            <select id="watchModeInput">
+              <option value="price_stock">Price &amp; Stock Extractor</option>
+              <option value="css_selector">CSS Selector</option>
+              <option value="text_diff">Full Page Text Diff</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>CSS Selector (optional)</span>
+            <input id="watchSelectorInput" type="text" placeholder="e.g. .pricing-grid, #priceblock" />
+          </label>
+        </div>
+
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Fetch Provider</span>
+            <select id="watchProviderInput">
+              <option value="auto">Auto (Direct &rarr; BYOK fallback)</option>
+              <option value="direct">Direct HTTP (Free)</option>
+              <option value="firecrawl">Firecrawl (BYOK)</option>
+              <option value="brightdata">Bright Data Web Unlocker (BYOK)</option>
+              <option value="apify">Apify Actor (BYOK)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Check Interval</span>
+            <select id="watchIntervalInput">
+              <option value="15">Every 15 minutes</option>
+              <option value="60" selected>Every 1 hour</option>
+              <option value="360">Every 6 hours</option>
+              <option value="1440">Every 24 hours</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Alert Rule</span>
+            <select id="watchRuleTypeInput">
+              <option value="any_change">Any Change</option>
+              <option value="price_drop_pct">Price Drop &ge; %</option>
+              <option value="price_below">Price At or Below</option>
+              <option value="back_in_stock">Back in Stock</option>
+              <option value="keyword_match">Keyword Match</option>
+            </select>
+          </label>
+          <label class="field" id="ruleValueField">
+            <span id="ruleValueLabel">Rule Threshold / Keyword</span>
+            <input id="watchRuleValueInput" type="text" placeholder="Optional" />
+          </label>
+        </div>
+
+        <label class="checkbox-row">
+          <input id="watchEnabledInput" type="checkbox" checked />
+          <span>Enable automatic scheduled checks</span>
+        </label>
+
+        <div id="watchFormError" class="alert-inline alert-danger hidden"></div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelWatchModalBtn" class="btn btn-ghost">Cancel</button>
+          <button type="submit" id="saveWatchBtn" class="btn btn-primary">Save Watch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Providers & Strict BYOK Setup Modal -->
+  <div id="providersModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="providersModalTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="providersModalTitle">Providers &amp; Strict BYOK Setup</h2>
+          <p class="small muted">API keys live strictly in your own Railway Variables or local <code>.env</code> and are sent only to the provider you configure.</p>
+        </div>
+        <button id="closeProvidersModalBtn" class="btn-icon" aria-label="Close">&times;</button>
+      </div>
+      <div id="providersModalBody" class="modal-body-scroll"></div>
+    </div>
+  </div>
+
+  <!-- Alerts Modal -->
+  <div id="alertsModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="alertsModalTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="alertsModalTitle">Alert Channels</h2>
+          <p class="small muted">Configure Telegram, Discord, Slack, or a generic signed Webhook. Leave a secret blank to keep its existing value.</p>
+        </div>
+        <button id="closeAlertsModalBtn" class="btn-icon" aria-label="Close">&times;</button>
+      </div>
+      <form id="alertsForm" class="form-stack modal-body-scroll">
+        <div class="channel-box">
+          <div class="channel-box-head">
+            <strong>Telegram Bot</strong>
+            <span id="statusTelegram" class="pill">Not configured</span>
+          </div>
+          <div class="form-grid-2">
+            <label class="field">
+              <span>Bot Token (<code>TELEGRAM_BOT_TOKEN</code>)</span>
+              <input id="alertTelegramToken" type="password" placeholder="123456:ABC-DEF..." />
+            </label>
+            <label class="field">
+              <span>Chat ID (<code>TELEGRAM_CHAT_ID</code>)</span>
+              <input id="alertTelegramChatId" type="text" placeholder="-1001234567890" />
+            </label>
+          </div>
+        </div>
+
+        <div class="channel-box">
+          <div class="channel-box-head">
+            <strong>Discord Webhook</strong>
+            <span id="statusDiscord" class="pill">Not configured</span>
+          </div>
+          <label class="field">
+            <span>Webhook URL (<code>DISCORD_WEBHOOK_URL</code>)</span>
+            <input id="alertDiscordUrl" type="url" placeholder="https://discord.com/api/webhooks/..." />
+          </label>
+        </div>
+
+        <div class="channel-box">
+          <div class="channel-box-head">
+            <strong>Slack Incoming Webhook</strong>
+            <span id="statusSlack" class="pill">Not configured</span>
+          </div>
+          <label class="field">
+            <span>Webhook URL (<code>SLACK_WEBHOOK_URL</code>)</span>
+            <input id="alertSlackUrl" type="url" placeholder="https://hooks.slack.com/services/..." />
+          </label>
+        </div>
+
+        <div class="channel-box">
+          <div class="channel-box-head">
+            <strong>Generic JSON Webhook</strong>
+            <span id="statusWebhook" class="pill">Not configured</span>
+          </div>
+          <div class="form-grid-2">
+            <label class="field">
+              <span>Endpoint URL (<code>ALERT_WEBHOOK_URL</code>)</span>
+              <input id="alertWebhookUrl" type="url" placeholder="https://example.com/webhooks/diffbeacon" />
+            </label>
+            <label class="field">
+              <span>HMAC Secret (optional, <code>ALERT_WEBHOOK_SECRET</code>)</span>
+              <input id="alertWebhookSecret" type="password" placeholder="Optional SHA-256 signing secret" />
+            </label>
+          </div>
+        </div>
+
+        <div id="alertsFeedback" class="alert-inline hidden"></div>
+        <div id="alertTestResults" class="test-results hidden"></div>
+
+        <div class="modal-footer">
+          <button type="button" id="testAlertsBtn" class="btn btn-secondary">Send Test Notification</button>
+          <button type="submit" id="saveAlertsBtn" class="btn btn-primary">Save Settings</button>
+        </div>
+
+        <div id="recentDeliveriesBox" class="deliveries-section hidden">
+          <h4>Recent Deliveries</h4>
+          <div id="recentDeliveriesList" class="deliveries-list"></div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{
+  "name": "diffbeacon",
+  "version": "0.1.0",
+  "description": "Open-source, Strict BYOK, 1-click Railway self-hosted competitor pricing, e-commerce price/stock, and webpage change monitor.",
+  "license": "MIT",
+  "author": "Suberis Diash <founder@shopintel.dev>",
+  "homepage": "https://github.com/SuberisDiash/diffbeacon",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SuberisDiash/diffbeacon.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "cheerio": "^1.0.0",
+    "diff": "^9.0.0",
+    "hono": "^5.0.4"
+  },
+  "devDependencies": {
+    "@types/diff": "^7.0.2",
+    "@types/node": "^22.15.29",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}
