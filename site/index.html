@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DiffBeacon — Self-Hosted Competitor Pricing &amp; Page-Change Monitor on Railway</title>
+  <meta name="description" content="Open-source (MIT), Strict BYOK competitor pricing, e-commerce price/stock, and webpage change monitor with 1-click Railway deployment. Zero telemetry.">
+  <link rel="canonical" href="https://diffbeacon.pages.dev/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230ea5e9'/%3E%3Cpath d='M16 6l8 18-8-4-8 4 8-18z' fill='%2303101f'/%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DiffBeacon">
+  <meta property="og:title" content="DiffBeacon — Self-Hosted Competitor Pricing &amp; Page-Change Monitor">
+  <meta property="og:description" content="Deploy a 24/7 competitor pricing, price/stock, and webpage diff monitor on Railway in 1 click. MIT licensed, Strict BYOK, zero telemetry.">
+  <meta property="og:url" content="https://diffbeacon.pages.dev/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DiffBeacon — Self-Hosted Competitor Pricing &amp; Page-Change Monitor">
+  <meta name="twitter:description" content="1-click Railway deploy. Direct Free built-in + BYOK Firecrawl, Bright Data, and Apify for anti-bot targets.">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://diffbeacon.pages.dev/#organization",
+        "name": "DiffBeacon",
+        "url": "https://diffbeacon.pages.dev/",
+        "email": "founder@shopintel.dev",
+        "founder": {
+          "@type": "Person",
+          "name": "Suberis Diash",
+          "url": "https://github.com/SuberisDiash"
+        },
+        "sameAs": [
+          "https://github.com/SuberisDiash/diffbeacon",
+          "https://github.com/SuberisDiash"
+        ]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://diffbeacon.pages.dev/#software",
+        "name": "DiffBeacon",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Linux, Docker, Railway",
+        "license": "https://opensource.org/licenses/MIT",
+        "codeRepository": "https://github.com/SuberisDiash/diffbeacon",
+        "url": "https://diffbeacon.pages.dev/",
+        "description": "Open-source, self-hosted competitor pricing, e-commerce price/stock, and webpage change monitor with 1-click Railway deployment, SQLite persistence, multi-channel alerts, and Strict BYOK extraction via Direct Free, Firecrawl, Bright Data, or Apify.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Suberis Diash",
+          "url": "https://github.com/SuberisDiash"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://diffbeacon.pages.dev/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How much does it cost to self-host DiffBeacon on Railway?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "DiffBeacon itself is 100% free and MIT open-source. Running it 24/7 on Railway typically fits inside Railway's Hobby plan (~$5/month) because DiffBeacon uses lightweight Direct Fetch and SQLite instead of heavy headless Chromium containers. You only pay third-party BYOK provider usage if you opt in to Firecrawl, Bright Data, or Apify for JS-heavy or anti-bot targets."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What does Strict BYOK mean in DiffBeacon?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Strict BYOK (Bring Your Own Key) means DiffBeacon starts completely free with built-in Direct Fetch, and never proxies your traffic through a vendor SaaS. When a specific watch hits JavaScript walls or Cloudflare 403 blocks, you supply your own Firecrawl, Bright Data, or Apify API key as a Railway environment variable and assign that backend per watch."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where is DiffBeacon watch history stored on Railway?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "DiffBeacon stores watches, snapshots, price history, and diff logs in a local SQLite database inside DATA_DIR (default /data). Mounting a Railway Volume at /data preserves your complete history across deploys and restarts."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which alert channels does DiffBeacon support?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "DiffBeacon sends real-time price, stock, and diff alerts to Telegram, Discord, Slack, and any custom JSON Webhook endpoint configured via environment variables or the dashboard."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does DiffBeacon collect telemetry or track my monitored URLs?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. DiffBeacon has zero telemetry, zero license checks, and zero phone-home analytics. Your watched competitor URLs, snapshots, and BYOK keys remain exclusively inside your self-hosted instance."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#03101f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 20 21 12 16 4 21 12 2"/></svg>
+        </span>
+        <span>DiffBeacon</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/providers">BYOK Providers</a>
+        <a href="/guides">Guides</a>
+        <a href="https://github.com/SuberisDiash/diffbeacon" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="btn-nav" href="https://go.shopintel.dev/railway?src=diffbeacon-home" target="_blank" rel="noopener noreferrer sponsored">Deploy on Railway</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">MIT Open Source · Strict BYOK · Zero Telemetry</div>
+          <h1>Self-Hosted Competitor Pricing &amp; Page-Change Monitor — 1-Click Deploy on Railway</h1>
+          <p class="hero-lead">
+            Track SaaS pricing tables, e-commerce stock drops, and competitor landing-page edits 24/7 on your own Railway service. Start free with built-in Direct Fetch, and plug in your own Firecrawl, Bright Data, or Apify keys only when a target fights back.
+          </p>
+          <div class="btn-group">
+            <a class="btn btn-primary" href="https://go.shopintel.dev/railway?src=diffbeacon-home" target="_blank" rel="noopener noreferrer sponsored">Deploy on Railway (1-Click)</a>
+            <a class="btn btn-secondary" href="https://github.com/SuberisDiash/diffbeacon" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+          </div>
+          <p class="inline-disclosure">
+            Transparency note: Partner links on this page (Railway, Firecrawl, Bright Data, Apify) are affiliate links that help fund open-source maintenance at no extra cost to you. <a href="/ftc-disclosure">Read our FTC disclosure</a>.
+          </p>
+        </div>
+
+        <div class="mockup-window" role="region" aria-label="DiffBeacon dashboard preview">
+          <div class="mockup-chrome">
+            <div class="mockup-dots" aria-hidden="true">
+              <span class="mockup-dot red"></span>
+              <span class="mockup-dot yellow"></span>
+              <span class="mockup-dot green"></span>
+            </div>
+            <div class="mockup-url">diffbeacon.up.railway.app</div>
+            <div class="mockup-status"><span class="pulse-dot" aria-hidden="true"></span>Cron Active · /data</div>
+          </div>
+
+          <div class="mockup-body">
+            <div class="mockup-topbar">
+              <strong style="font-size:0.9rem;">Monitored Targets</strong>
+              <div class="mockup-stats">
+                <span class="stat-chip">3 Watches</span>
+                <span class="stat-chip">SQLite OK</span>
+                <span class="stat-chip">0 Telemetry</span>
+              </div>
+            </div>
+
+            <article class="watch-card">
+              <div class="watch-head">
+                <div>
+                  <div class="watch-title">NimbusDB — SaaS Pricing Page</div>
+                  <div class="watch-url">https://nimbusdb.example/pricing · Direct Free</div>
+                </div>
+                <span class="pill pill-green">Price dropped $99 -&gt; $79/mo (-20.2%)</span>
+              </div>
+              <div class="watch-meta">
+                <span>Checked: 12m ago</span>
+                <span>Alerted: Slack + Telegram</span>
+                <span>Diff: 3 lines</span>
+              </div>
+            </article>
+
+            <article class="watch-card">
+              <div class="watch-head">
+                <div>
+                  <div class="watch-title">KBD Pro 75 Wireless — Store SKU</div>
+                  <div class="watch-url">https://gearshop.example/kbd-pro-75 · Firecrawl BYOK</div>
+                </div>
+                <span class="pill pill-blue">Back in stock + $149.99</span>
+              </div>
+              <div class="watch-meta">
+                <span>Checked: 4m ago</span>
+                <span>Alerted: Discord</span>
+                <span>Status: In Stock</span>
+              </div>
+            </article>
+
+            <article class="watch-card blocked">
+              <div class="watch-head">
+                <div>
+                  <div class="watch-title">MegaRetail — Competitor SKU #48219</div>
+                  <div class="watch-url">https://megaretail.example/p/48219 · Direct Free</div>
+                </div>
+                <span class="pill pill-rose">HTTP 403 · Anti-Bot Challenge</span>
+              </div>
+              <div class="byok-banner">
+                <div class="byok-banner-title">Smart BYOK Upgrade Suggested</div>
+                <p class="byok-banner-text">
+                  Datacenter IP blocked on this watch. Keep other watches free and assign a BYOK extractor for this URL:
+                </p>
+                <div class="byok-actions">
+                  <a class="byok-chip-link" href="https://go.shopintel.dev/firecrawl?src=diffbeacon-home" target="_blank" rel="noopener noreferrer sponsored">Firecrawl (JS/Markdown)</a>
+                  <a class="byok-chip-link" href="https://go.shopintel.dev/brightdata?src=diffbeacon-home" target="_blank" rel="noopener noreferrer sponsored">Bright Data (Cloudflare)</a>
+                  <a class="byok-chip-link" href="https://go.shopintel.dev/apify?src=diffbeacon-home" target="_blank" rel="noopener noreferrer sponsored">Apify (E-Com Actors)</a>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-header">
+          <h2>Built for Lean, Reliable Change Intelligence</h2>
+          <p>Everything you need to track competitor pricing, stock status, and webpage diffs without paying $50–$99/month for SaaS monitoring seats or Babysitting headless Chrome memory leaks.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-icon" aria-hidden="true">24/7</div>
+            <h3>24/7 Cloud Cron on Railway</h3>
+            <p>Runs continuously on a single lightweight container with a <code>/health</code> endpoint and SQLite persisted to a <code>/data</code> Railway Volume.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-icon" aria-hidden="true">$%</div>
+            <h3>Price &amp; Stock Extraction</h3>
+            <p>Detects structured price drops, increases, percentage deltas, and out-of-stock to back-in-stock flips instead of noisy timestamp diffs.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-icon" aria-hidden="true">+/-</div>
+            <h3>Visual Diff + History</h3>
+            <p>Inspect clean line-by-line snapshots and historical change timelines directly from your password-protected self-hosted dashboard.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-icon" aria-hidden="true">Ping</div>
+            <h3>Multi-Channel Alerts</h3>
+            <p>Route alerts straight to Telegram, Discord, Slack, or any custom JSON Webhook (n8n, Zapier, internal APIs) with zero paid add-ons.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-icon" aria-hidden="true">Key</div>
+            <h3>Strict BYOK Backends</h3>
+            <p>Start on Direct Free. Upgrade individual blocked watches to <a href="https://go.shopintel.dev/firecrawl?src=diffbeacon-home" target="_blank" rel="noopener noreferrer sponsored">Firecrawl</a>, <a href="https://go.shopintel.dev/brightdata?src=diffbeacon-home" target="_blank" rel="noopener noreferrer sponsored">Bright Data</a>, or <a href="https://go.shopintel.dev/apify?src=diffbeacon-home" target="_blank" rel="noopener noreferrer sponsored">Apify</a> using your own API keys.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-icon" aria-hidden="true">0x0</div>
+            <h3>Zero Telemetry &amp; MIT</h3>
+            <p>No phone-home analytics, no proprietary cloud relay, and no per-seat tax. Audit every line on GitHub and own your competitive data.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="comparison">
+      <div class="container">
+        <div class="section-header">
+          <h2>How DiffBeacon Compares</h2>
+          <p>An honest breakdown of DiffBeacon against Visualping, changedetection.io, and Browse AI across cost, deployment friction, anti-bot routing, and ownership.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Criteria</th>
+                <th class="col-highlight">DiffBeacon (Self-Hosted)</th>
+                <th>Visualping</th>
+                <th>changedetection.io</th>
+                <th>Browse AI</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Typical Monthly Cost</strong></td>
+                <td class="col-highlight"><strong>~$5/mo</strong> Railway Hobby + $0 Direct Free (optional BYOK usage)</td>
+                <td>$19–$99+/mo based on check volume &amp; frequency</td>
+                <td>$8.95/mo cloud or $10–$25/mo VPS (higher RAM with Playwright)</td>
+                <td>$48–$127+/mo credit tiers</td>
+              </tr>
+              <tr>
+                <td><strong>1-Click Railway Setup</strong></td>
+                <td class="col-highlight"><strong>Native</strong> (1 container, SQLite <code>/data</code> volume, <code>/health</code>)</td>
+                <td>SaaS only (not self-hosted)</td>
+                <td>Multi-container if headless browser sidecar is needed</td>
+                <td>SaaS only (not self-hosted)</td>
+              </tr>
+              <tr>
+                <td><strong>Anti-Bot &amp; BYOK Flexibility</strong></td>
+                <td class="col-highlight"><strong>Strict BYOK per watch</strong>: Direct Free, Firecrawl, Bright Data, Apify</td>
+                <td>Managed proxy pool (closed SaaS pricing)</td>
+                <td>Bring-your-own Playwright/Selenium or proxy URL</td>
+                <td>Managed scraping robots (credit-metered)</td>
+              </tr>
+              <tr>
+                <td><strong>Price &amp; Stock Focus</strong></td>
+                <td class="col-highlight"><strong>Built-in</strong> price delta &amp; stock-state parsing + diff history</td>
+                <td>Visual &amp; text diffs + AI summary</td>
+                <td>CSS/XPath/JSONPath selectors + restock mode</td>
+                <td>Structured robot extraction</td>
+              </tr>
+              <tr>
+                <td><strong>Privacy &amp; Data Ownership</strong></td>
+                <td class="col-highlight"><strong>100% self-hosted</strong>, MIT, zero telemetry</td>
+                <td>Stored on vendor cloud</td>
+                <td>Self-hosted OSS (Apache 2.0)</td>
+                <td>Stored on vendor cloud</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="btn-group">
+          <a class="btn btn-secondary" href="/guides/self-hosted-visualping-alternative">Read the Visualping Alternative Guide</a>
+          <a class="btn btn-secondary" href="/guides/competitor-pricing-monitor-firecrawl-brightdata-apify">Compare Firecrawl vs. Bright Data vs. Apify</a>
+          <a class="btn btn-secondary" href="/providers">See All Env Vars &amp; Railway Setup</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container-prose">
+        <div class="section-header">
+          <h2>Frequently Asked Questions</h2>
+        </div>
+
+        <div class="faq-list">
+          <details open>
+            <summary>How much does it cost to self-host DiffBeacon on Railway?</summary>
+            <p>DiffBeacon is MIT open-source and free to run. Because it relies on lightweight Direct Fetch and SQLite rather than permanent headless Chromium containers, a typical workload fits comfortably within <a href="https://go.shopintel.dev/railway?src=diffbeacon-home" target="_blank" rel="noopener noreferrer sponsored">Railway's Hobby plan</a> (~$5/month). You only pay third-party usage if you add your own Firecrawl, Bright Data, or Apify key for blocked targets.</p>
+          </details>
+
+          <details>
+            <summary>What does Strict BYOK mean?</summary>
+            <p>You never pay a DiffBeacon markup or route credentials through a hosted middleman. Direct Fetch handles public HTML pages for free, and whenever a watch hits JavaScript walls or Cloudflare 403 responses, you paste your own API key into Railway Variables to unlock <a href="https://go.shopintel.dev/firecrawl?src=diffbeacon-home" target="_blank" rel="noopener noreferrer sponsored">Firecrawl</a>, <a href="https://go.shopintel.dev/brightdata?src=diffbeacon-home" target="_blank" rel="noopener noreferrer sponsored">Bright Data</a>, or <a href="https://go.shopintel.dev/apify?src=diffbeacon-home" target="_blank" rel="noopener noreferrer sponsored">Apify</a> only on the watches that need it.</p>
+          </details>
+
+          <details>
+            <summary>Will my watches survive Railway redeploys?</summary>
+            <p>Yes. Attach a Railway Volume mounted at <code>/data</code> and keep <code>DATA_DIR=/data</code>. DiffBeacon writes its SQLite database inside <code>/data</code> so every watch, price snapshot, and diff survives restarts and upgrades.</p>
+          </details>
+
+          <details>
+            <summary>Which alert integrations are included?</summary>
+            <p>Out of the box, DiffBeacon supports Telegram (<code>TELEGRAM_BOT_TOKEN</code> + <code>TELEGRAM_CHAT_ID</code>), Discord (<code>DISCORD_WEBHOOK_URL</code>), Slack (<code>SLACK_WEBHOOK_URL</code>), and generic JSON Webhooks (<code>ALERT_WEBHOOK_URL</code>).</p>
+          </details>
+
+          <details>
+            <summary>Does DiffBeacon phone home or collect analytics?</summary>
+            <p>No. DiffBeacon contains zero telemetry, zero tracking beacons, and zero license servers. See our <a href="/privacy">Privacy Policy</a> for details.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="cta-box">
+          <h2>Launch Your Self-Hosted Pricing &amp; Diff Monitor in 2 Minutes</h2>
+          <p style="margin-bottom:0.25rem;max-width:64ch;">Deploy DiffBeacon to Railway, mount a <code>/data</code> volume, set <code>ADMIN_PASSWORD</code>, and start tracking competitor pricing &amp; stock drops immediately.</p>
+          <div class="btn-group">
+            <a class="btn btn-primary" href="https://go.shopintel.dev/railway?src=diffbeacon-home" target="_blank" rel="noopener noreferrer sponsored">Deploy on Railway (1-Click)</a>
+            <a class="btn btn-secondary" href="/providers">View Railway Setup Guide</a>
+          </div>
+          <p class="inline-disclosure">Affiliate disclosure: Links to Railway, Firecrawl, Bright Data, and Apify use <code>go.shopintel.dev</code> referral links. <a href="/ftc-disclosure">Full FTC disclosure</a>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>DiffBeacon</h4>
+          <p>Open-source (MIT), Strict BYOK competitor pricing and webpage change monitor built for 1-click Railway deployment.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Documentation</h4>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/providers">BYOK Providers &amp; Railway Setup</a></li>
+            <li><a href="/guides">SEO &amp; Architecture Guides</a></li>
+            <li><a href="/guides/self-hosted-visualping-alternative">Visualping Alternative Guide</a></li>
+            <li><a href="/guides/competitor-pricing-monitor-firecrawl-brightdata-apify">Anti-Bot BYOK Comparison</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Project &amp; Compliance</h4>
+          <ul>
+            <li><a href="https://github.com/SuberisDiash/diffbeacon" target="_blank" rel="noopener noreferrer">GitHub Repository (MIT)</a></li>
+            <li><a href="/ftc-disclosure">FTC Affiliate Disclosure</a></li>
+            <li><a href="/privacy">Privacy Policy</a></li>
+            <li><a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Maintained by <a href="https://github.com/SuberisDiash" target="_blank" rel="noopener noreferrer">Suberis Diash</a> · Contact: <a href="mailto:founder@shopintel.dev">founder@shopintel.dev</a></span>
+        <span>MIT License · Zero Telemetry · <a href="/ftc-disclosure">Affiliate Disclosure</a></span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

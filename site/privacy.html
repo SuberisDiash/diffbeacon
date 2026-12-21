@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — DiffBeacon</title>
+  <meta name="description" content="Zero-telemetry privacy policy for self-hosted DiffBeacon and the DiffBeacon static documentation website. Contact founder@shopintel.dev.">
+  <link rel="canonical" href="https://diffbeacon.pages.dev/privacy">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230ea5e9'/%3E%3Cpath d='M16 6l8 18-8-4-8 4 8-18z' fill='%2303101f'/%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DiffBeacon">
+  <meta property="og:title" content="Privacy Policy — DiffBeacon">
+  <meta property="og:description" content="Zero-telemetry privacy policy for the self-hosted DiffBeacon application and static docs site.">
+  <meta property="og:url" content="https://diffbeacon.pages.dev/privacy">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Privacy Policy — DiffBeacon",
+    "url": "https://diffbeacon.pages.dev/privacy",
+    "description": "Zero-telemetry privacy policy for self-hosted DiffBeacon and diffbeacon.pages.dev, maintained by Suberis Diash.",
+    "publisher": {
+      "@type": "Organization",
+      "name": "DiffBeacon",
+      "email": "founder@shopintel.dev",
+      "url": "https://diffbeacon.pages.dev/"
+    },
+    "author": {
+      "@type": "Person",
+      "name": "Suberis Diash",
+      "url": "https://github.com/SuberisDiash"
+    }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#03101f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 20 21 12 16 4 21 12 2"/></svg>
+        </span>
+        <span>DiffBeacon</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/providers">BYOK Providers</a>
+        <a href="/guides">Guides</a>
+        <a href="https://github.com/SuberisDiash/diffbeacon" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="btn-nav" href="https://go.shopintel.dev/railway?src=diffbeacon-privacy" target="_blank" rel="noopener noreferrer sponsored">Deploy on Railway</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-header">
+      <div class="container-prose">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Privacy Policy</span>
+        </nav>
+        <h1>Privacy Policy</h1>
+        <p class="hero-lead">Effective December 2026 · Zero Telemetry Guarantee</p>
+      </div>
+    </section>
+
+    <article class="prose">
+      <div class="container-prose">
+        <div class="callout callout-disclosure">
+          <p>Note: Outbound partner links on this site (including the navigation Deploy button) use <code>go.shopintel.dev</code> affiliate links. See our <a href="/ftc-disclosure">FTC Affiliate Disclosure</a>.</p>
+        </div>
+
+        <h2>1. The Self-Hosted DiffBeacon Application</h2>
+        <p>
+          <strong>DiffBeacon collects zero telemetry.</strong> When you deploy DiffBeacon on your own infrastructure (such as Railway, Docker, or a private VPS):
+        </p>
+        <ul>
+          <li><strong>Local data ownership:</strong> All monitored URLs, extracted prices, stock states, HTML/text snapshots, and diff logs are stored strictly in your own SQLite database inside <code>DATA_DIR</code> (default <code>/data</code>).</li>
+          <li><strong>No phone-home requests:</strong> DiffBeacon never transmits usage metrics, error reports, watched URLs, IP addresses, or license pings to us or any third-party analytics service.</li>
+          <li><strong>Strict BYOK credentials:</strong> Any API keys or webhook URLs you configure (<code>FIRECRAWL_API_KEY</code>, <code>BRIGHTDATA_API_KEY</code>, <code>APIFY_API_TOKEN</code>, Slack, Discord, Telegram, or generic webhooks) remain in your deployment's environment and are sent solely to the corresponding third-party service you explicitly opted into.</li>
+        </ul>
+
+        <h2>2. This Static Documentation Website</h2>
+        <p>
+          This documentation site (<code>diffbeacon.pages.dev</code>) is a static HTML/CSS site hosted on Cloudflare Pages:
+        </p>
+        <ul>
+          <li><strong>No tracking cookies or ad pixels:</strong> We do not load third-party ad networks, social tracking beacons, or session-replay scripts.</li>
+          <li><strong>Standard edge logs:</strong> Cloudflare Pages processes standard HTTP request metadata required to serve static pages securely and prevent abuse, governed by Cloudflare's privacy policy.</li>
+          <li><strong>Outbound affiliate redirects:</strong> When you voluntarily click a partner link routed through <code>go.shopintel.dev</code> (for example, <code>?src=diffbeacon-home</code>), our Cloudflare Worker redirect records aggregate, non-personal source attribution counts before redirecting you to the partner's website, which is governed by that partner's own privacy policy.</li>
+        </ul>
+
+        <h2>3. Direct Email Correspondence</h2>
+        <p>
+          If you email <a href="mailto:founder@shopintel.dev">founder@shopintel.dev</a> for support, security disclosures, or inquiries, we use your email address solely to reply to your message and never sell or share it with third parties.
+        </p>
+
+        <h2>4. Maintainer &amp; Privacy Contact</h2>
+        <p>
+          DiffBeacon is maintained by <strong>Suberis Diash</strong> (<a href="https://github.com/SuberisDiash" target="_blank" rel="noopener noreferrer">github.com/SuberisDiash</a>).
+          For privacy questions or data deletion requests regarding direct correspondence, contact <a href="mailto:founder@shopintel.dev">founder@shopintel.dev</a>.
+        </p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>DiffBeacon</h4>
+          <p>Open-source (MIT), Strict BYOK competitor pricing and webpage change monitor built for 1-click Railway deployment.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Documentation</h4>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/providers">BYOK Providers &amp; Railway Setup</a></li>
+            <li><a href="/guides">SEO &amp; Architecture Guides</a></li>
+            <li><a href="/guides/self-hosted-visualping-alternative">Visualping Alternative Guide</a></li>
+            <li><a href="/guides/competitor-pricing-monitor-firecrawl-brightdata-apify">Anti-Bot BYOK Comparison</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Project &amp; Compliance</h4>
+          <ul>
+            <li><a href="https://github.com/SuberisDiash/diffbeacon" target="_blank" rel="noopener noreferrer">GitHub Repository (MIT)</a></li>
+            <li><a href="/ftc-disclosure">FTC Affiliate Disclosure</a></li>
+            <li><a href="/privacy">Privacy Policy</a></li>
+            <li><a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Maintained by <a href="https://github.com/SuberisDiash" target="_blank" rel="noopener noreferrer">Suberis Diash</a> · Contact: <a href="mailto:founder@shopintel.dev">founder@shopintel.dev</a></span>
+        <span>MIT License · Zero Telemetry · <a href="/ftc-disclosure">Affiliate Disclosure</a></span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
