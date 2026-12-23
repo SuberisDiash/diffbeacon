@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none" role="img" aria-label="DiffBeacon icon">
+  <defs>
+    <linearGradient id="bgGrad" x1="48" y1="32" x2="464" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="52%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#080d1a"/>
+    </linearGradient>
+    <linearGradient id="borderGrad" x1="40" y1="24" x2="472" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#334155" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.5"/>
+    </linearGradient>
+    <radialGradient id="beaconGlow" cx="256" cy="214" r="204" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.3"/>
+      <stop offset="52%" stop-color="#34d399" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="outerArcGrad" x1="154" y1="142" x2="358" y2="142" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="innerArcGrad" x1="196" y1="176" x2="316" y2="176" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="coreGrad" x1="224" y1="194" x2="288" y2="258" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="coralBarGrad" x1="198" y1="316" x2="366" y2="316" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+    <linearGradient id="emeraldBarGrad" x1="198" y1="390" x2="408" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded-square dark-slate surface -->
+  <rect x="12" y="12" width="488" height="488" rx="112" fill="url(#bgGrad)" stroke="url(#borderGrad)" stroke-width="8"/>
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#beaconGlow)"/>
+
+  <!-- Beacon / Radar Pulse Arcs + Core -->
+  <path d="M 154.88 141.15 A 132 132 0 0 1 357.12 141.15" stroke="url(#outerArcGrad)" stroke-width="26" stroke-linecap="round" stroke-opacity="0.82"/>
+  <path d="M 196.25 175.86 A 78 78 0 0 1 315.75 175.86" stroke="url(#innerArcGrad)" stroke-width="26" stroke-linecap="round"/>
+  <circle cx="256" cy="226" r="32" fill="url(#coreGrad)"/>
+  <circle cx="256" cy="226" r="13" fill="#ecfeff" fill-opacity="0.94"/>
+
+  <!-- Diff Row 1: Removed / Old Price (-) -->
+  <line x1="114" y1="316" x2="166" y2="316" stroke="#fb7185" stroke-width="22" stroke-linecap="round"/>
+  <rect x="198" y="296" width="166" height="40" rx="20" fill="url(#coralBarGrad)" fill-opacity="0.94"/>
+
+  <!-- Diff Row 2: Added / New Price (+) -->
+  <line x1="114" y1="390" x2="166" y2="390" stroke="#34d399" stroke-width="22" stroke-linecap="round"/>
+  <line x1="140" y1="364" x2="140" y2="416" stroke="#34d399" stroke-width="22" stroke-linecap="round"/>
+  <rect x="198" y="370" width="210" height="40" rx="20" fill="url(#emeraldBarGrad)"/>
+</svg>
