@@ -401,21 +401,21 @@ for (const tag of requiredSrcTags) {
   }
 }
 
-// Check railway-template.md slug update note
+// Check railway-template.md live 1-click deploy URL
 const railwayTemplateMd = fs.readFileSync(
   path.join(DIST_DIR, "railway-template.md"),
   "utf8"
 );
 if (
   !railwayTemplateMd.includes(
-    "https://railway.com/template/<published-slug>?referralCode=fIWl4k"
+    "https://railway.com/deploy/yw0h4Z?referralCode=fIWl4k&utm_medium=integration&utm_source=template&utm_campaign=generic"
   )
 ) {
   fail(
-    "distribution/railway-template.md missing explicit post-publish template URL note"
+    "distribution/railway-template.md missing live Railway 1-click deploy URL (yw0h4Z)"
   );
 } else {
-  pass("distribution/railway-template.md contains post-publish referral URL note");
+  pass("distribution/railway-template.md contains live Railway 1-click deploy URL (yw0h4Z)");
 }
 
 // 5. Check all 16 DiffBeacon v0.1 env vars are documented

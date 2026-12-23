@@ -101,17 +101,20 @@ Add each variable below to the template's service variable schema with clear des
 
 ---
 
-## 4. Post-Publish Deploy URL & Redirect Update (Mandatory Step)
+## 4. Live Railway 1-Click Deploy URL & Redirect Routing
 
-Once Railway publishes the template and assigns its public `<published-slug>`:
+The DiffBeacon Railway 1-click deploy template (`yw0h4Z`) is live:
 
-1. **Canonical Railway Template Deploy URL (with Creator Referral Code):**
+1. **Live Railway 1-Click Deploy URL (with Creator Referral Code):**
    ```text
-   https://railway.com/template/<published-slug>?referralCode=fIWl4k
+   https://railway.com/deploy/yw0h4Z?referralCode=fIWl4k&utm_medium=integration&utm_source=template&utm_campaign=generic
    ```
-2. **Update Cloudflare Redirect (`go.shopintel.dev/railway`):**
-   Point `https://go.shopintel.dev/railway` to `https://railway.com/template/<published-slug>?referralCode=fIWl4k` (preserving `?src=diffbeacon-*` analytics logging in the Cloudflare Worker before redirect). Because every button across `site/` and `distribution/syndication-article-1.md` routes through `https://go.shopintel.dev/railway?src=diffbeacon-*`, updating the redirect target instantly upgrades all site and article CTAs to the 1-click template URL with zero broken links.
-3. **Update GitHub `README.md` Deploy Badge** (in the core repo branch after merge): point the Deploy on Railway badge to `https://railway.com/template/<published-slug>?referralCode=fIWl4k` (or `https://go.shopintel.dev/railway?src=diffbeacon-readme`).
+2. **Cloudflare Redirect Routing (`go.shopintel.dev/railway?src=diffbeacon-*`):**
+   Every `https://go.shopintel.dev/railway?src=diffbeacon-*` URL automatically 302-redirects straight to the live `yw0h4Z` 1-click Railway deploy URL above while preserving `?src=diffbeacon-*` click attribution in Cloudflare telemetry—without affecting ShopIntel's default `/railway` route.
+3. **Unified CTAs Across README, Docs Site & Syndication:**
+   - GitHub `README.md` **Deploy on Railway** badge: `https://go.shopintel.dev/railway?src=diffbeacon-readme`
+   - Docs site (`site/`): `https://go.shopintel.dev/railway?src=diffbeacon-(home|providers|guides|guide-visualping|guide-scraping|ftc|privacy)`
+   - Syndication article (`distribution/syndication-article-1.md`): `https://go.shopintel.dev/railway?src=diffbeacon-syndicate-visualping`
 
 ---
 

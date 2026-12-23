@@ -4,7 +4,6 @@
 
 A modern, lightweight, zero-bloat alternative to Visualping and changedetection.io — built with Node.js 22+, TypeScript, built-in SQLite (WAL), smart price/stock extraction, visual diffs, and automatic BYOK fallback when sites block datacenter IPs.
 
-<!-- TODO: Swap in the published Railway Template Marketplace slug URL once DiffBeacon is listed on railway.com/templates -->
 [![Deploy on Railway](https://railway.com/button.svg)](https://go.shopintel.dev/railway?src=diffbeacon-readme)
 
 ---
